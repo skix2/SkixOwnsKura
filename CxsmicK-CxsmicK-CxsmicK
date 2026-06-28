@@ -15,7 +15,7 @@ LoadingFrame.Parent = LoadingScreen
 
 local TitleLabel = Instance.new("TextLabel")
 TitleLabel.Name = "TitleLabel"
-TitleLabel.Size = UDim2.new(1, 0, 0, 60) -- full width, height 60
+TitleLabel.Size = UDim2.new(1, 0, 0, 60)
 TitleLabel.Position = UDim2.new(0, 0, 0.5, -70)
 TitleLabel.BackgroundTransparency = 1
 TitleLabel.Text = "Welcome to skix"
@@ -83,11 +83,11 @@ task.spawn(function()
         end
         task.wait(0.03 + math.random() * 0.04)
     end
-    
+
     ProgressBar.Size = UDim2.new(1, 0, 1, 0)
     SubLabel.Text = "Ready!"
     task.wait(0.3)
-    
+
     -- Smooth fade out
     LoadingFrame:TweenPosition(
         UDim2.new(0, 0, -1, 0),
@@ -107,14 +107,13 @@ local Library = loadstring(game:HttpGet(repo .. 'Library.lua'))()
 local ThemeManager = loadstring(game:HttpGet(repo .. 'addons/ThemeManager.lua'))()
 local SaveManager = loadstring(game:HttpGet(repo .. 'addons/SaveManager.lua'))()
 
--- Create a parent for your library UI
 local Window = Library:CreateWindow({
     Title = ' Hub | skix',
     Center = true,
     AutoShow = true,
     TabPadding = 8,
     MenuFadeTime = 0.2,
-    Parent = ScrollFrame -- <-- Parent the window to your scroll container
+    Size = UDim2.new(0.9, 0, 0.7, 0) -- 90% width, 70% height
 })
 
 local Tabs = {
@@ -125,6 +124,83 @@ local Tabs = {
     Teleports = Window:AddTab('Teleports'),
     ['UI Settings'] = Window:AddTab('UI Settings'),
 }
+
+-- ============================================================
+-- MOBILE UI TOGGLE BUTTON
+-- ============================================================
+local UserInputService = game:GetService("UserInputService")
+local isMobile = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+
+if isMobile then
+    local MobileToggleButton = Instance.new("ScreenGui")
+    MobileToggleButton.Name = "SkixMobileToggle"
+    MobileToggleButton.Parent = game.CoreGui
+    MobileToggleButton.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    MobileToggleButton.DisplayOrder = 9998
+    MobileToggleButton.IgnoreGuiInset = true
+
+    local ButtonFrame = Instance.new("Frame")
+    ButtonFrame.Name = "ToggleFrame"
+    ButtonFrame.Size = UDim2.new(0, 60, 0, 60)
+    ButtonFrame.Position = UDim2.new(0, 20, 0.5, -30)
+    ButtonFrame.BackgroundColor3 = Color3.fromRGB(157, 107, 242)
+    ButtonFrame.BackgroundTransparency = 0.2
+    ButtonFrame.BorderSizePixel = 0
+    ButtonFrame.Active = true
+    ButtonFrame.Draggable = true
+    ButtonFrame.Parent = MobileToggleButton
+
+    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(0, 12)
+    UICorner.Parent = ButtonFrame
+
+    local UIStroke = Instance.new("UIStroke")
+    UIStroke.Color = Color3.fromRGB(120, 70, 200)
+    UIStroke.Thickness = 2
+    UIStroke.Parent = ButtonFrame
+
+    local ButtonIcon = Instance.new("TextLabel")
+    ButtonIcon.Name = "Icon"
+    ButtonIcon.Size = UDim2.new(1, 0, 1, 0)
+    ButtonIcon.BackgroundTransparency = 1
+    ButtonIcon.Text = "⚙"
+    ButtonIcon.TextColor3 = Color3.new(1, 1, 1)
+    ButtonIcon.Font = Enum.Font.SourceSansBold
+    ButtonIcon.TextSize = 30
+    ButtonIcon.Parent = ButtonFrame
+
+    local StatusIndicator = Instance.new("Frame")
+    StatusIndicator.Name = "StatusDot"
+    StatusIndicator.Size = UDim2.new(0, 12, 0, 12)
+    StatusIndicator.Position = UDim2.new(1, -16, 0, 4)
+    StatusIndicator.BackgroundColor3 = Color3.new(0, 1, 0)
+    StatusIndicator.BackgroundTransparency = 0
+    StatusIndicator.BorderSizePixel = 0
+    StatusIndicator.Parent = ButtonFrame
+
+    local StatusCorner = Instance.new("UICorner")
+    StatusCorner.CornerRadius = UDim.new(1, 0)
+    StatusCorner.Parent = StatusIndicator
+
+    -- Toggle UI visibility on button click
+    local uiVisible = true
+    ButtonFrame.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+            uiVisible = not uiVisible
+            Library:SetVisible(uiVisible)
+            if uiVisible then
+                ButtonFrame.BackgroundColor3 = Color3.fromRGB(157, 107, 242)
+                StatusIndicator.BackgroundColor3 = Color3.new(0, 1, 0)
+            else
+                ButtonFrame.BackgroundColor3 = Color3.fromRGB(80, 50, 120)
+                StatusIndicator.BackgroundColor3 = Color3.new(1, 0, 0)
+            end
+        end
+    end)
+
+    -- Hide menu initially on mobile
+    Library:SetVisible(false)
+end
 
 -- ============================================================
 -- SERVICES
@@ -276,27 +352,6 @@ local function chipMoveToNPC(npc)
     end
     immChip[1] = false; return true
 end
-
--- Create a main container ScreenGui
-local MainGui = Instance.new("ScreenGui")
-MainGui.Name = "SkixMainUI"
-MainGui.Parent = game.CoreGui
-MainGui.IgnoreGuiInset = true
-
--- Create a scrollable frame
-local ScrollFrame = Instance.new("ScrollingFrame")
-ScrollFrame.Size = UDim2.new(1, 0, 1, 0)
-ScrollFrame.Position = UDim2.new(0, 0, 0, 0)
-ScrollFrame.CanvasSize = UDim2.new(0, 0, 3, 0) -- Adjust later
-ScrollFrame.BackgroundTransparency = 1
-ScrollFrame.BorderSizePixel = 0
-ScrollFrame.Parent = MainGui
-
--- Add a layout for auto stacking
-local Layout = Instance.new("UIListLayout")
-Layout.Parent = ScrollFrame
-Layout.SortOrder = Enum.SortOrder.LayoutOrder
-Layout.Padding = UDim.new(0, 10)
 
 -- ============================================================
 -- BASEPLATE SYSTEM
@@ -659,7 +714,7 @@ function StartCardFarm(enable)
                     else task.wait(1) end
                 end
             end)
-            
+
             while cardFarmRunning and Toggles.CardToggle and Toggles.CardToggle.Value do
                 local c = getChar(); local hum = c and c:FindFirstChildOfClass("Humanoid")
                 if not c or not hum then waitForAlive(); continue end
@@ -786,7 +841,7 @@ function StartCardFarm(enable)
                             VIM:SendKeyEvent(false, Enum.KeyCode.BackSlash, false, game); task.wait(0.1)
                         until not player.PlayerGui:FindFirstChild("ATM") or not (cardFarmRunning and Toggles.CardToggle and Toggles.CardToggle.Value) or (tick() - gStart > 12)
                     end
-                    
+
                     -- Update stats label
                     if _G.CardStatsLabel then
                         pcall(function()
@@ -1023,7 +1078,7 @@ function StartChipFarm(enable)
                     end
                     task.wait(0.5)
                 end
-                
+
                 -- Update stats label
                 if _G.ChipStatsLabel then
                     pcall(function()
@@ -1085,7 +1140,7 @@ local function EnableNoclip(enable)
         massivePart = Instance.new("Part")
         massivePart.Size = Vector3.new(15000, 50, 15000)
         massivePart.Anchored = true
-        massivePart.CanCollide = true
+        massivePart.CanCollide = false
         massivePart.Transparency = 1
         massivePart.Name = "NoclipFloor_Base"
         massivePart.Parent = workspace
@@ -1245,12 +1300,8 @@ _G.CardStatsLabel = CardStats:AddLabel('Total Earned: $0 | Cycles: 0')
 Toggles.CardToggle:OnChanged(function()
     if Toggles.CardToggle.Value then
         -- Stop other farms
-        if Toggles.MallowToggle and Toggles.MallowToggle.Value then
-            Toggles.MallowToggle:SetValue(false)
-        end
-        if Toggles.ChipToggle and Toggles.ChipToggle.Value then
-            Toggles.ChipToggle:SetValue(false)
-        end
+        if Toggles.MallowToggle and Toggles.MallowToggle.Value then Toggles.MallowToggle:SetValue(false) end
+        if Toggles.ChipToggle and Toggles.ChipToggle.Value then Toggles.ChipToggle:SetValue(false) end
         StartCardFarm(true)
     else
         StartCardFarm(false)
@@ -1277,12 +1328,8 @@ ChipStats:AddLabel('Delivers Hot Chips to sitting homeless NPCs')
 Toggles.ChipToggle:OnChanged(function()
     if Toggles.ChipToggle.Value then
         -- Stop other farms
-        if Toggles.MallowToggle and Toggles.MallowToggle.Value then
-            Toggles.MallowToggle:SetValue(false)
-        end
-        if Toggles.CardToggle and Toggles.CardToggle.Value then
-            Toggles.CardToggle:SetValue(false)
-        end
+        if Toggles.MallowToggle and Toggles.MallowToggle.Value then Toggles.MallowToggle:SetValue(false) end
+        if Toggles.CardToggle and Toggles.CardToggle.Value then Toggles.CardToggle:SetValue(false) end
         StartChipFarm(true)
     else
         StartChipFarm(false)
@@ -1388,8 +1435,38 @@ TeleCustom:AddDivider()
 TeleCustom:AddLabel('Tip: Use Void TP to safely teleport\nthrough the floor to any location')
 
 -- ============================================================
--- WATERMARK / FPS
+-- UI MOBILE HIDE BUTTON
 -- ============================================================
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "MenuToggle"
+ScreenGui.Parent = game:GetService("CoreGui")
+ScreenGui.ResetOnSpawn = false
+
+-- Example:
+local button = Instance.new("TextButton")
+button.Size = UDim2.new(0.8, 0, 0.1, 0) -- 80% width, 10% height
+button.Position = UDim2.new(0.1, 0, 0.05, 0) -- 10% from left, 5% from top
+button.TextScaled = true
+Button.BackgroundColor3 = Color3.fromRGB(20,20,20)
+
+local Open = true
+
+Button.MouseButton1Click:Connect(function()
+    local mainFrame = FindMainFrame()
+    if mainFrame then
+        Open = not Open
+        mainFrame.Visible = Open
+        Button.Text = Open and "IownuKura Hide UI" or "Show UI"
+    end
+end)
+
+-- ============================
+-- WATERMARK / FPS
+-- ============================
 Library:SetWatermarkVisibility(true)
 
 local FrameTimer = tick()
@@ -1410,9 +1487,9 @@ local WatermarkConnection = RunService.RenderStepped:Connect(function()
     ))
 end)
 
--- ============================================================
+-- ============================
 -- UNLOAD HANDLER
--- ============================================================
+-- ============================
 Library.KeybindFrame.Visible = true
 Library.ToggleKeybind = Options.MenuKeybind
 
@@ -1422,6 +1499,7 @@ Library:OnUnload(function()
     if Toggles.MallowToggle and Toggles.MallowToggle.Value then Toggles.MallowToggle:SetValue(false) end
     if Toggles.CardToggle and Toggles.CardToggle.Value then Toggles.CardToggle:SetValue(false) end
     if Toggles.ChipToggle and Toggles.ChipToggle.Value then Toggles.ChipToggle:SetValue(false) end
+
     -- Clean up utilities
     EnableAntiAFK(false)
     EnableNoclip(false)
@@ -1429,31 +1507,55 @@ Library:OnUnload(function()
     stopCamLock()
     rmvBP()
     restorePrompts()
-    print('skix Hub |  unloaded!')
-    Library.Unloaded = true
 end)
 
--- ============================================================
--- SAVE / THEME MANAGER
--- ============================================================
+-- ============================
+-- UI Toggle Button for Main Menu
+-- ============================
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "MenuToggle"
+ScreenGui.Parent = game:GetService("CoreGui")
+ScreenGui.ResetOnSpawn = false
+
+-- Example:
+local button = Instance.new("TextButton")
+button.Size = UDim2.new(0.8, 0, 0.1, 0) -- 80% width, 10% height
+button.Position = UDim2.new(0.1, 0, 0.05, 0) -- 10% from left, 5% from top
+button.TextScaled = true
+Button.BackgroundColor3 = Color3.fromRGB(20,20,20)
+
+local Open = true
+
+Button.MouseButton1Click:Connect(function()
+    local mainFrame = FindMainFrame()
+    if mainFrame then
+        Open = not Open
+        mainFrame.Visible = Open
+        Button.Text = Open and "IownuKura Hide UI" or "Show UI"
+    end
+end)
+
+-- ============================
+-- SETUP THEME AND CONFIGURATION
+-- ============================
 ThemeManager:SetLibrary(Library)
 SaveManager:SetLibrary(Library)
 SaveManager:IgnoreThemeSettings()
 SaveManager:SetIgnoreIndexes({ 'MenuKeybind', 'StopAllKeybind' })
 ThemeManager:SetFolder('Skix_Hub')
 SaveManager:SetFolder('Skix_Hub/Configs')
-SaveManager:BuildConfigSection(Tabs['UI Settings'])
 ThemeManager:ApplyToTab(Tabs['UI Settings'])
+SaveManager:BuildConfigSection(Tabs['UI Settings'])
 SaveManager:LoadAutoloadConfig()
 
--- ============================================================
--- INIT DEFAULT SETTINGS
--- ============================================================
+-- ============================
+-- INITIALIZE DEFAULT SETTINGS
+-- ============================
 currentApartment = apartmentData["farm aprtm 1"]
-batchCount = 10
+batchCount = 1
 
--- Enable defaults
+-- Enable default utilities
 EnableInstantInteract(true)
 EnableAntiAFK(true)
 
-print('GoodAfterNoon! -| skix')
+print('GoodAfterNoon! - skix')
