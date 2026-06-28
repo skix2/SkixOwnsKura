@@ -212,6 +212,9 @@ local VIM = game:GetService("VirtualInputManager")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local lp = Players.LocalPlayer
 
+local menuFrame = Instance.new("Frame")
+menuFrame.ZIndex = 1 -- ensure it's on top
+
 -- ============================================================
 -- MOVEMENT SYSTEM
 -- ============================================================
